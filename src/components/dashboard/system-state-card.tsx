@@ -1,3 +1,4 @@
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { SystemState } from "@/lib/types";
 import { TrendingUp, TrendingDown, DollarSign, Percent, BarChart2 } from 'lucide-react';
@@ -24,31 +25,26 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
   const investedPercent = state.totalAllocation > 0 ? (invested / state.totalAllocation * 100).toFixed(0) : '0';
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      <Card className="xl:col-span-1">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <Card className="lg:col-span-1">
         <CardHeader className="pb-2">
-          <CardTitle className="text-base font-medium">{state.symbol} Status</CardTitle>
+          <CardTitle className="text-base font-medium flex items-center justify-between">
+            <span>{state.symbol}</span>
+            <PhaseIndicator phase={state.currentPhase} />
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 pt-2">
-            <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Current Phase</span>
-                <PhaseIndicator phase={state.currentPhase} />
-            </div>
-            <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Trading</span>
-                <span className={cn("text-sm font-semibold", state.isTrading ? 'text-[hsl(var(--chart-2))]' : 'text-destructive')}>
-                    {state.isTrading ? 'ACTIVE' : 'STOPPED'}
-                </span>
-            </div>
+          <div className="text-3xl font-bold">
+            ${state.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </div>
+          <div className="flex flex-col text-xs text-muted-foreground">
+             <span>Entry: ${state.entryPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+             <span className={cn(state.isTrading ? 'text-[hsl(var(--chart-2))]' : 'text-destructive')}>
+                {state.isTrading ? 'Trading Active' : 'Trading Stopped'}
+             </span>
+          </div>
         </CardContent>
       </Card>
-
-      <StatCard 
-        title="Current Price"
-        value={`$${state.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-        icon={<DollarSign className="h-4 w-4 text-muted-foreground" />}
-        description={`Entry: $${state.entryPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-      />
 
       <StatCard
         title="P&L"
