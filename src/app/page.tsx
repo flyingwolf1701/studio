@@ -3,13 +3,14 @@
 
 import { useState, useEffect } from 'react';
 import { DashboardHeader } from '@/components/dashboard/header';
-import { SystemStateDisplay } from '@/components/dashboard/system-state-card';
+import { SystemStateDisplay, GlobalStatsDisplay } from '@/components/dashboard/system-state-card';
 import { AllocationChart } from '@/components/dashboard/allocation-chart';
 import { PairManagement } from '@/components/dashboard/pair-management';
 import { TradeControls } from '@/components/dashboard/trade-controls';
 import { AiRecommendations } from '@/components/dashboard/ai-recommendations';
 import { initialSystemStates, tradingPairs as initialTradingPairs } from '@/lib/mock-data';
 import type { SystemState, TradingPhase, TradingPair } from '@/lib/types';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 const phases: TradingPhase[] = ['ADVANCE', 'RETRACEMENT', 'DECLINE', 'RECOVERY'];
 
@@ -20,6 +21,7 @@ export default function Home() {
   const [isTradingGlobally, setIsTradingGlobally] = useState(true);
 
   const activeSystemState = systemStates.find(s => s.id === selectedPairId) || systemStates[0];
+  const activeTradingStates = systemStates.filter(s => s.isTrading);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -87,16 +89,40 @@ export default function Home() {
       return newPairs;
     });
   };
+  
+  const globalStats = systemStates.reduce((acc, state) => {
+    if (state.isTrading) {
+      acc.totalPnl += state.pnl;
+      acc.totalAllocation += state.totalAllocation;
+      acc.longInvested += state.longInvested;
+      acc.shortInvested += state.shortInvested;
+    }
+    return acc;
+  }, { totalPnl: 0, totalAllocation: 0, longInvested: 0, shortInvested: 0 });
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <DashboardHeader />
       <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
-        <SystemStateDisplay state={activeSystemState} />
+        <GlobalStatsDisplay stats={globalStats} />
+        
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             <div className="lg:col-span-3 space-y-6">
-                 <TradeControls isTrading={isTradingGlobally} onToggleTrading={handleToggleTrading} />
-                 <AiRecommendations />
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Active Positions</CardTitle>
+                    </CardHeader>
+                    <CardContent className="grid gap-4 md:grid-cols-2">
+                        {activeTradingStates.map(state => (
+                            <SystemStateDisplay key={state.id} state={state} />
+                        ))}
+                         {activeTradingStates.length === 0 && (
+                            <p className="text-muted-foreground col-span-full text-center">No pairs are actively trading.</p>
+                        )}
+                    </CardContent>
+                </Card>
+                <TradeControls isTrading={isTradingGlobally} onToggleTrading={handleToggleTrading} />
+                <AiRecommendations />
             </div>
             <div className="lg:col-span-2 space-y-6 flex flex-col">
                 <AllocationChart state={activeSystemState} />
