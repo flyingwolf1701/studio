@@ -1,4 +1,5 @@
 
+
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import type { SystemState } from "@/lib/types";
 import { TrendingUp, TrendingDown, DollarSign, Percent, BarChart2, Briefcase, Minus, GitCommitVertical, GitBranch, ArrowDown, ArrowUp } from 'lucide-react';
@@ -113,7 +114,8 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
           </div>
           <div className="space-y-3">
              <h4 className="text-sm font-semibold text-center">Hedge Allocation</h4>
-            <AllocationBar label="Long/Short" invested={state.hedgeLong + state.hedgeShort} cash={totalHedgeAllocation - (state.hedgeLong + state.hedgeShort)} />
+             {/* Note: Hedge cash is not explicitly tracked, assuming it's the remainder */}
+            <AllocationBar label="Long/Short" invested={state.hedgeLong + state.hedgeShort} cash={0} />
           </div>
         </div>
       </CardContent>
@@ -127,14 +129,13 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
   );
 }
 
-export function GlobalStatsDisplay({ stats }: { stats: { totalPnl: number; totalAllocation: number; longInvested: number; shortInvested: number; } }) {
-  const { totalPnl, totalAllocation, longInvested, shortInvested } = stats;
-  const invested = longInvested + shortInvested;
-  const pnlPercent = totalAllocation > 0 ? (totalPnl / totalAllocation) * 100 : 0;
-  const investedPercent = totalAllocation > 0 ? (invested / totalAllocation * 100).toFixed(0) : '0';
+export function GlobalStatsDisplay({ stats }: { stats: { totalPnl: number; totalCapital: number; totalInvested: number; totalCash: number; } }) {
+  const { totalPnl, totalCapital, totalInvested, totalCash } = stats;
+  const pnlPercent = totalCapital > 0 ? (totalPnl / totalCapital) * 100 : 0;
+  const investedPercent = totalCapital > 0 ? (totalInvested / totalCapital * 100) : 0;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
       <StatCard
         title="Global P&L"
         value={`${totalPnl >= 0 ? '+' : ''}$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
@@ -143,19 +144,21 @@ export function GlobalStatsDisplay({ stats }: { stats: { totalPnl: number; total
         description={`${pnlPercent >= 0 ? '+' : ''}${pnlPercent.toFixed(2)}%`}
       />
 
-      <StatCard
-        title="Total Capital"
-        value={`$${totalAllocation.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-        icon={<BarChart2 className="h-4 w-4 text-muted-foreground" />}
-        description="Across all active pairs"
-      />
-      
-      <StatCard
-        title="Total Allocation"
-        value={`${investedPercent}%`}
-        icon={<Percent className="h-4 w-4 text-muted-foreground" />}
-        description={`$${invested.toLocaleString()} of $${totalAllocation.toLocaleString()}`}
-      />
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Capital</CardTitle>
+            <BarChart2 className="h-4 w-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+            <div className="text-2xl font-bold">${totalCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <p className="text-xs text-muted-foreground">Across all active pairs</p>
+            <Progress value={investedPercent} className="h-2 mt-2" />
+            <div className="flex justify-between items-center mt-1">
+                <span className="text-xs text-green-500">Invested: ${totalInvested.toLocaleString()}</span>
+                <span className="text-xs text-muted-foreground">Cash: ${totalCash.toLocaleString()}</span>
+            </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

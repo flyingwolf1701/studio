@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -102,13 +103,13 @@ export default function Home() {
   const globalStats = systemStates.reduce((acc, state) => {
     if (state.isTrading) {
       acc.totalPnl += state.pnl;
-      const totalAllocation = state.longInvested + state.longCash + state.hedgeLong + state.hedgeShort;
-      acc.totalAllocation += totalAllocation;
-      acc.longInvested += state.longInvested;
-      acc.shortInvested += state.hedgeShort;
+      const pairTotalCapital = state.longInvested + state.longCash + state.hedgeLong + state.hedgeShort;
+      acc.totalCapital += pairTotalCapital;
+      acc.totalInvested += state.longInvested + state.hedgeLong + state.hedgeShort;
+      acc.totalCash += state.longCash; // Note: hedge cash isn't explicitly tracked in mock data
     }
     return acc;
-  }, { totalPnl: 0, totalAllocation: 0, longInvested: 0, shortInvested: 0 });
+  }, { totalPnl: 0, totalCapital: 0, totalInvested: 0, totalCash: 0 });
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
