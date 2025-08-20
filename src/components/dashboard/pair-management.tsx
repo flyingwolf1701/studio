@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -10,13 +11,15 @@ import type { TradingPair } from "@/lib/types";
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
-export function PairManagement({ initialPairs }: { initialPairs: TradingPair[] }) {
-  const [pairs, setPairs] = useState<TradingPair[]>(initialPairs);
-  const [searchTerm, setSearchTerm] = useState('');
+interface PairManagementProps {
+  pairs: TradingPair[];
+  selectedPairId: string;
+  onSelectPair: (id: string) => void;
+  onFavoriteToggle: (id: string) => void;
+}
 
-  const toggleFavorite = (id: string) => {
-    setPairs(pairs.map(p => p.id === id ? { ...p, isFavorite: !p.isFavorite } : p));
-  };
+export function PairManagement({ pairs, selectedPairId, onSelectPair, onFavoriteToggle }: PairManagementProps) {
+  const [searchTerm, setSearchTerm] = useState('');
 
   const filteredPairs = pairs.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
@@ -24,7 +27,7 @@ export function PairManagement({ initialPairs }: { initialPairs: TradingPair[] }
     <Card className="h-full flex flex-col">
       <CardHeader>
         <CardTitle>Pair Management</CardTitle>
-        <CardDescription>Select and favorite your trading pairs.</CardDescription>
+        <CardDescription>Select a pair to view details. Favorited pairs are actively traded.</CardDescription>
         <div className="relative mt-2">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input 
@@ -46,10 +49,21 @@ export function PairManagement({ initialPairs }: { initialPairs: TradingPair[] }
             </TableHeader>
             <TableBody>
               {filteredPairs.length > 0 ? filteredPairs.map(pair => (
-                <TableRow key={pair.id}>
+                <TableRow 
+                  key={pair.id} 
+                  onClick={() => onSelectPair(pair.id)}
+                  className={cn("cursor-pointer", selectedPairId === pair.id && "bg-muted/50")}
+                >
                   <TableCell className="font-medium">{pair.name}</TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" onClick={() => toggleFavorite(pair.id)}>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={(e) => {
+                        e.stopPropagation(); // prevent row click from firing
+                        onFavoriteToggle(pair.id);
+                      }}
+                    >
                       <Star className={cn("h-4 w-4", pair.isFavorite ? "text-[hsl(var(--chart-4))] fill-current" : "text-muted-foreground")} />
                     </Button>
                   </TableCell>

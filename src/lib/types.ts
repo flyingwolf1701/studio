@@ -1,6 +1,8 @@
+
 export type TradingPhase = 'ADVANCE' | 'RETRACEMENT' | 'DECLINE' | 'RECOVERY' | 'IDLE';
 
 export interface SystemState {
+  id: string; // id should match a TradingPair id
   symbol: string;
   isTrading: boolean;
   currentPhase: TradingPhase;
