@@ -316,6 +316,44 @@ const ChartLegendContent = React.forwardRef<
 )
 ChartLegendContent.displayName = "ChartLegend"
 
+const DonutChart = React.forwardRef<
+  React.ElementRef<typeof RechartsPrimitive.PieChart>,
+  React.ComponentProps<typeof RechartsPrimitive.PieChart> & {
+    data: any[];
+    dataKey: string;
+    nameKey: string;
+    innerRadius?: number;
+    outerRadius?: number;
+    strokeWidth?: number;
+  }
+>(({ data, dataKey, nameKey, innerRadius = 80, outerRadius, strokeWidth, ...props }, ref) => {
+  const { config } = useChart();
+
+  return (
+    <RechartsPrimitive.PieChart ref={ref} {...props}>
+      <RechartsPrimitive.Pie
+        data={data}
+        dataKey={dataKey}
+        nameKey={nameKey}
+        innerRadius={innerRadius}
+        outerRadius={outerRadius}
+        strokeWidth={strokeWidth}
+      >
+        {data.map((entry, index) => (
+          <RechartsPrimitive.Cell
+            key={`cell-${index}`}
+            fill={entry.fill}
+            className="focus:outline-none"
+          />
+        ))}
+      </RechartsPrimitive.Pie>
+      {props.children}
+    </RechartsPrimitive.PieChart>
+  );
+});
+DonutChart.displayName = 'DonutChart';
+
+
 // Helper to extract item config from a payload.
 function getPayloadConfigFromPayload(
   config: ChartConfig,
@@ -362,4 +400,5 @@ export {
   ChartLegend,
   ChartLegendContent,
   ChartStyle,
+  DonutChart
 }
