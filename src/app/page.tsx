@@ -31,26 +31,37 @@ export default function Home() {
         return prevStates.map(prevState => {
           if (!prevState.isTrading) return prevState;
 
-          // Simulate price fluctuation
-          const priceChange = (Math.random() - 0.5) * (prevState.currentPrice * 0.01);
+          const priceChange = (Math.random() - 0.5) * (prevState.currentPrice * 0.005);
           const newPrice = Math.max(0, prevState.currentPrice + priceChange);
-
-          // Simulate PNL change
-          const pnlChange = (newPrice - prevState.currentPrice) * (prevState.longInvested / prevState.currentPrice);
-          const newPnl = prevState.pnl + pnlChange;
-          const newPnlPercent = (newPnl / prevState.totalAllocation) * 100;
           
-          // Randomly cycle through phases
-          const currentPhaseIndex = phases.indexOf(prevState.currentPhase);
-          const nextPhaseIndex = (currentPhaseIndex + (Math.random() > 0.98 ? 1: 0)) % phases.length;
-          const newPhase = phases[nextPhaseIndex];
+          let newCurrentUnit = prevState.currentUnit;
+          const unitSize = prevState.entryPrice * 0.005; 
+          const priceDiff = newPrice - prevState.entryPrice;
+          newCurrentUnit = Math.floor(priceDiff / unitSize);
 
+          let newPhase = prevState.currentPhase;
+          if(prevState.peakUnit !== null && newCurrentUnit < prevState.peakUnit) {
+            newPhase = 'RETRACEMENT';
+            if (prevState.peakUnit - newCurrentUnit >= 4) newPhase = 'DECLINE';
+          } else if (prevState.valleyUnit !== null && newCurrentUnit > prevState.valleyUnit) {
+            newPhase = 'RECOVERY';
+            if (newCurrentUnit - prevState.valleyUnit >= 5) newPhase = 'ADVANCE';
+          } else if (prevState.peakUnit !== null && newCurrentUnit > prevState.peakUnit) {
+            prevState.peakUnit = newCurrentUnit;
+            newPhase = 'ADVANCE';
+          }
+
+
+          const pnl = (prevState.longInvested + prevState.hedgeLong - prevState.hedgeShort) * (newPrice / prevState.entryPrice - 1);
+          const totalAllocation = prevState.longInvested + prevState.longCash + prevState.hedgeLong + prevState.hedgeShort;
+          const pnlPercent = totalAllocation > 0 ? (pnl / totalAllocation) * 100 : 0;
+          
           return {
             ...prevState,
             currentPrice: newPrice,
-            pnl: newPnl,
-            pnlPercent: newPnlPercent,
-            unitValue: prevState.unitValue + pnlChange / prevState.totalAllocation,
+            pnl,
+            pnlPercent,
+            currentUnit: newCurrentUnit,
             currentPhase: newPhase,
           };
         });
@@ -62,7 +73,6 @@ export default function Home() {
   
   const handleToggleTrading = (isTrading: boolean) => {
     setIsTradingGlobally(isTrading);
-    // When global trading is toggled, update all favorited pairs
     setSystemStates(prevStates => 
       prevStates.map(state => {
         const pair = tradingPairs.find(p => p.id === state.id);
@@ -79,7 +89,6 @@ export default function Home() {
       const newPairs = prevPairs.map(p => p.id === pairId ? { ...p, isFavorite: !p.isFavorite } : p);
       const targetPair = newPairs.find(p => p.id === pairId);
 
-      // Also update the trading state for that pair based on the new favorite status and global trading status
       setSystemStates(prevStates => 
         prevStates.map(state => 
           state.id === pairId ? { ...state, isTrading: targetPair?.isFavorite && isTradingGlobally } : state
@@ -93,9 +102,10 @@ export default function Home() {
   const globalStats = systemStates.reduce((acc, state) => {
     if (state.isTrading) {
       acc.totalPnl += state.pnl;
-      acc.totalAllocation += state.totalAllocation;
+      const totalAllocation = state.longInvested + state.longCash + state.hedgeLong + state.hedgeShort;
+      acc.totalAllocation += totalAllocation;
       acc.longInvested += state.longInvested;
-      acc.shortInvested += state.shortInvested;
+      acc.shortInvested += state.hedgeShort;
     }
     return acc;
   }, { totalPnl: 0, totalAllocation: 0, longInvested: 0, shortInvested: 0 });
@@ -112,7 +122,7 @@ export default function Home() {
                     <CardHeader>
                         <CardTitle>Active Positions</CardTitle>
                     </CardHeader>
-                    <CardContent className="grid gap-4 md:grid-cols-2">
+                    <CardContent className="grid gap-4 md:grid-cols-1">
                         {activeTradingStates.map(state => (
                             <SystemStateDisplay key={state.id} state={state} />
                         ))}

@@ -8,12 +8,22 @@ export interface SystemState {
   currentPhase: TradingPhase;
   currentPrice: number;
   entryPrice: number;
+  
+  // Allocations
   longInvested: number;
-  shortInvested: number;
-  totalAllocation: number;
+  longCash: number;
+  hedgeLong: number;
+  hedgeShort: number;
+
+  // PnL
   pnl: number;
   pnlPercent: number;
-  unitValue: number;
+  
+  // Unit Tracking
+  currentUnit: number;
+  peakUnit: number | null;
+  valleyUnit: number | null;
+  unitValue: number; // This might be deprecated or need clarification from docs
 }
 
 export interface TradingPair {
