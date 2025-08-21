@@ -84,25 +84,22 @@ export default function Home() {
     <main className="flex-1 p-4 md:p-6 lg:p-8 space-y-6">
       <GlobalStatsDisplay stats={globalStats} />
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-              <Card>
-                  <CardHeader>
-                      <CardTitle>Active Positions</CardTitle>
-                  </CardHeader>
-                  <CardContent className="grid gap-4 md:grid-cols-1">
-                      {activeTradingStates.map(state => (
-                          <SystemStateDisplay key={state.id} state={state} />
-                      ))}
-                       {activeTradingStates.length === 0 && (
-                          <p className="text-muted-foreground col-span-full text-center">No pairs are actively trading.</p>
-                      )}
-                  </CardContent>
-              </Card>
-          </div>
-          <div className="lg:col-span-1 space-y-6 flex flex-col">
-              <TradeControls isTrading={isTradingGlobally} onToggleTrading={handleToggleTrading} />
-          </div>
+      <div className="space-y-6">
+          <Card>
+              <CardHeader>
+                  <CardTitle>Active Positions</CardTitle>
+              </CardHeader>
+              <CardContent className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {activeTradingStates.map(state => (
+                      <SystemStateDisplay key={state.id} state={state} />
+                  ))}
+                   {activeTradingStates.length === 0 && (
+                      <p className="text-muted-foreground col-span-full text-center">No pairs are actively trading.</p>
+                  )}
+              </CardContent>
+          </Card>
+
+          <TradeControls isTrading={isTradingGlobally} onToggleTrading={handleToggleTrading} />
       </div>
     </main>
   );
