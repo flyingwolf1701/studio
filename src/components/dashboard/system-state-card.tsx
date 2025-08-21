@@ -34,7 +34,7 @@ const AllocationBar = ({ invested, cash }: { invested: number, cash: number }) =
         </div>
         <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
            <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(120,60%,30%)]"></div>
-           <div style={{ width: `${cashPercent}%`}} className="bg-[hsl(var(--chart-4))]"></div>
+           <div style={{ width: `${cashPercent}%`}} className="bg-[hsl(260,60%,55%)]"></div>
         </div>
         <div className="flex justify-between items-center mt-1">
             <span className="text-xs text-muted-foreground">Long</span>
@@ -57,7 +57,7 @@ const HedgeAllocationBar = ({ long, short }: { long: number, short: number }) =>
       </div>
       <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
           <div style={{ width: `${longPercent}%`}} className="bg-[hsl(120,60%,30%)]"></div>
-          <div style={{ width: `${shortPercent}%`}} className="bg-[hsl(260,60%,55%)]"></div>
+          <div style={{ width: `${shortPercent}%`}} className="bg-destructive"></div>
       </div>
       <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
         <span>Long</span>
