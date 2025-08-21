@@ -40,6 +40,29 @@ const AllocationBar = ({ label, invested, cash }: { label: string, invested: num
   )
 };
 
+const HedgeAllocationBar = ({ long, short }: { long: number, short: number }) => {
+  const total = long + short;
+  const longPercent = total > 0 ? (long / total) * 100 : 0;
+  const shortPercent = total > 0 ? (short / total) * 100 : 0;
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-1 text-xs font-semibold">
+        <span>${long.toLocaleString()}</span>
+        <span>${short.toLocaleString()}</span>
+      </div>
+      <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
+          <div style={{ width: `${longPercent}%`}} className="bg-[hsl(var(--chart-2))]"></div>
+          <div style={{ width: `${shortPercent}%`}} className="bg-destructive"></div>
+      </div>
+      <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
+        <span>Long</span>
+        <span>Short</span>
+      </div>
+    </div>
+  );
+};
+
 const UnitTracker = ({ peak, valley, current }: { peak: number | null, valley: number | null, current: number }) => {
     let content;
     if (peak !== null) {
@@ -114,8 +137,7 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
           </div>
           <div className="space-y-3">
              <h4 className="text-sm font-semibold text-center">Hedge Allocation</h4>
-             {/* Note: Hedge cash is not explicitly tracked, assuming it's the remainder */}
-            <AllocationBar label="Long/Short" invested={state.hedgeLong + state.hedgeShort} cash={0} />
+             <HedgeAllocationBar long={state.hedgeLong} short={state.hedgeShort} />
           </div>
         </div>
       </CardContent>
