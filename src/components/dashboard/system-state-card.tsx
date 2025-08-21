@@ -53,7 +53,7 @@ const HedgeAllocationBar = ({ long, short }: { long: number, short: number }) =>
       </div>
       <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
           <div style={{ width: `${longPercent}%`}} className="bg-[hsl(var(--chart-2))]"></div>
-          <div style={{ width: `${shortPercent}%`}} className="bg-accent"></div>
+          <div style={{ width: `${shortPercent}%`}} className="bg-[hsl(255,50%,40%)]"></div>
       </div>
       <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
         <span>Long</span>
