@@ -11,13 +11,17 @@ import { Slider } from '@/components/ui/slider';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 import type { TradingPair, SystemState } from '@/lib/types';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { ChevronDown } from 'lucide-react';
 
 interface TradePanelProps {
   pair: TradingPair;
   state: SystemState;
+  favoritedPairs: TradingPair[];
+  onSelectPair: (pairId: string) => void;
 }
 
-export function TradePanel({ pair, state }: TradePanelProps) {
+export function TradePanel({ pair, state, favoritedPairs, onSelectPair }: TradePanelProps) {
   const [side, setSide] = React.useState<'buy' | 'sell'>('buy');
   const [orderType, setOrderType] = React.useState('market');
   const [size, setSize] = React.useState('');
@@ -43,7 +47,23 @@ export function TradePanel({ pair, state }: TradePanelProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Trade {pair.name}</CardTitle>
+        <CardTitle>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="text-2xl font-semibold leading-none tracking-tight p-1 -ml-1 h-auto">
+                        Trade {pair.name}
+                        <ChevronDown className="h-5 w-5 ml-2" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                    {favoritedPairs.map(p => (
+                        <DropdownMenuItem key={p.id} onClick={() => onSelectPair(p.id)}>
+                            {p.name}
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-3 gap-2">

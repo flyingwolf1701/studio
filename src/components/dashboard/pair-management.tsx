@@ -26,6 +26,7 @@ export function PairManagement({ pairs, systemStates, onFavoriteToggle }: PairMa
   const [selectedPairId, setSelectedPairId] = useState<string | null>(pairs.find(p => p.isFavorite)?.id || (pairs.length > 0 ? pairs[0].id : null));
 
   const filteredPairs = pairs.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const favoritedPairs = pairs.filter(p => p.isFavorite);
   const selectedSystemState = systemStates.find(s => s.id === selectedPairId);
   const selectedPair = pairs.find(p => p.id === selectedPairId);
 
@@ -97,7 +98,12 @@ export function PairManagement({ pairs, systemStates, onFavoriteToggle }: PairMa
         <div className="lg:col-span-2">
             {selectedSystemState && selectedPair ? (
                 <div className="space-y-6">
-                    <TradePanel pair={selectedPair} state={selectedSystemState} />
+                    <TradePanel 
+                        pair={selectedPair} 
+                        state={selectedSystemState} 
+                        favoritedPairs={favoritedPairs}
+                        onSelectPair={setSelectedPairId}
+                    />
                     <Card>
                         <CardHeader>
                            <CardTitle className="flex items-center justify-between">
