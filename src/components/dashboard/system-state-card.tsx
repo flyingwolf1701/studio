@@ -25,13 +25,16 @@ function StatCard({ title, value, icon, description, valueClassName }: { title: 
 const AllocationBar = ({ invested, cash }: { invested: number, cash: number }) => {
   const total = invested + cash;
   const investedPercent = total > 0 ? (invested / total) * 100 : 0;
+  const cashPercent = total > 0 ? (cash / total) * 100 : 0;
   return (
     <div>
-        <div className="text-center mb-1">
-            <span className="text-xs font-semibold">${invested.toLocaleString()} / ${cash.toLocaleString()}</span>
+        <div className="flex justify-between items-center mb-1 text-xs font-semibold">
+           <span>${invested.toLocaleString()}</span>
+           <span>${cash.toLocaleString()}</span>
         </div>
         <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
            <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(120,60%,30%)]"></div>
+           <div style={{ width: `${cashPercent}%`}} className="bg-[hsl(var(--chart-4))]"></div>
         </div>
         <div className="flex justify-between items-center mt-1">
             <span className="text-xs text-muted-foreground">Long</span>
