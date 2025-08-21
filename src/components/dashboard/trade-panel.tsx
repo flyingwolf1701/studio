@@ -25,6 +25,7 @@ export function TradePanel({ pair, state, favoritedPairs, onSelectPair }: TradeP
   const [side, setSide] = React.useState<'buy' | 'sell'>('buy');
   const [orderType, setOrderType] = React.useState('market');
   const [size, setSize] = React.useState('');
+  const [limitPrice, setLimitPrice] = React.useState('');
   const [sizePercent, setSizePercent] = React.useState(0);
   const [reduceOnly, setReduceOnly] = React.useState(false);
   const [tpSl, setTpSl] = React.useState(false);
@@ -43,6 +44,40 @@ export function TradePanel({ pair, state, favoritedPairs, onSelectPair }: TradeP
     const newSizePercent = (parseFloat(newSize) * state.currentPrice / availableToTrade) * 100;
     setSizePercent(Math.min(100, Math.max(0, newSizePercent || 0)));
   };
+
+  React.useEffect(() => {
+    // Reset fields when pair changes
+    setSize('');
+    setLimitPrice('');
+    setSizePercent(0);
+  }, [pair.id]);
+
+  const orderContent = (
+    <div className="space-y-4 pt-4">
+        {orderType === 'limit' && (
+             <div className="space-y-2">
+                <Label htmlFor="limit-price">Limit Price</Label>
+                <div className="flex gap-2">
+                    <Input id="limit-price" placeholder="0.00" value={limitPrice} onChange={(e) => setLimitPrice(e.target.value)} />
+                    <Button variant="ghost" className="w-24">USDT</Button>
+                </div>
+            </div>
+        )}
+
+        <div className="space-y-2">
+            <Label htmlFor="size">Size</Label>
+            <div className="flex gap-2">
+                <Input id="size" placeholder="0.0000" value={size} onChange={handleSizeChange} />
+                <Button variant="ghost" className="w-24">{pair.name.split('/')[0]}</Button>
+            </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+            <Slider value={[sizePercent]} onValueChange={handleSliderChange} max={100} step={1} className="w-full" />
+            <span className="text-sm font-medium w-16 text-right">{sizePercent.toFixed(0)}%</span>
+        </div>
+    </div>
+  );
 
   return (
     <Card>
@@ -78,36 +113,34 @@ export function TradePanel({ pair, state, favoritedPairs, onSelectPair }: TradeP
             <TabsTrigger value="limit">Limit</TabsTrigger>
             <TabsTrigger value="pro">Pro</TabsTrigger>
           </TabsList>
+            <div className="grid grid-cols-2 gap-2 pt-4">
+              <Button onClick={() => setSide('buy')} variant={side === 'buy' ? 'default' : 'outline'} className={cn(side === 'buy' && 'bg-[hsl(var(--chart-2))] hover:bg-[hsl(var(--chart-2))] text-white')}>Buy / Long</Button>
+              <Button onClick={() => setSide('sell')} variant={side === 'sell' ? 'destructive' : 'outline'} >Sell / Short</Button>
+            </div>
+
+             <div className="space-y-2 pt-4">
+                <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>Available to Trade</span>
+                    <span>${availableToTrade.toLocaleString()}</span>
+                </div>
+                <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>Current Position</span>
+                    <span>0.0000 {pair.name.split('/')[0]}</span>
+                </div>
+            </div>
+
+            <TabsContent value="market">
+                {orderContent}
+            </TabsContent>
+            <TabsContent value="limit">
+                {orderContent}
+            </TabsContent>
+             <TabsContent value="pro">
+                <div className="flex items-center justify-center pt-10 text-muted-foreground">
+                    Pro features coming soon.
+                </div>
+            </TabsContent>
         </Tabs>
-
-        <div className="grid grid-cols-2 gap-2">
-          <Button onClick={() => setSide('buy')} variant={side === 'buy' ? 'default' : 'outline'} className={cn(side === 'buy' && 'bg-[hsl(var(--chart-2))] hover:bg-[hsl(var(--chart-2))] text-white')}>Buy / Long</Button>
-          <Button onClick={() => setSide('sell')} variant={side === 'sell' ? 'destructive' : 'outline'} >Sell / Short</Button>
-        </div>
-
-        <div className="space-y-2">
-            <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Available to Trade</span>
-                <span>${availableToTrade.toLocaleString()}</span>
-            </div>
-            <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Current Position</span>
-                <span>0.0000 {pair.name.split('/')[0]}</span>
-            </div>
-        </div>
-        
-        <div className="space-y-2">
-            <Label htmlFor="size">Size</Label>
-            <div className="flex gap-2">
-                <Input id="size" placeholder="0.0000" value={size} onChange={handleSizeChange} />
-                <Button variant="ghost" className="w-24">{pair.name.split('/')[0]}</Button>
-            </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-            <Slider value={[sizePercent]} onValueChange={handleSliderChange} max={100} step={1} className="w-full" />
-            <span className="text-sm font-medium w-16 text-right">{sizePercent.toFixed(0)}%</span>
-        </div>
 
         <div className="space-y-2">
             <div className="flex items-center space-x-2">
