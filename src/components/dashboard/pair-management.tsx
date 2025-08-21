@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { AllocationChart } from './allocation-chart';
 import type { SystemState } from '@/lib/types';
+import { TradePanel } from './trade-panel';
 
 
 interface PairManagementProps {
@@ -26,6 +27,7 @@ export function PairManagement({ pairs, systemStates, onFavoriteToggle }: PairMa
 
   const filteredPairs = pairs.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()));
   const selectedSystemState = systemStates.find(s => s.id === selectedPairId);
+  const selectedPair = pairs.find(p => p.id === selectedPairId);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 h-full">
@@ -93,8 +95,9 @@ export function PairManagement({ pairs, systemStates, onFavoriteToggle }: PairMa
             </Card>
         </div>
         <div className="lg:col-span-2">
-            {selectedSystemState ? (
+            {selectedSystemState && selectedPair ? (
                 <div className="space-y-6">
+                    <TradePanel pair={selectedPair} state={selectedSystemState} />
                     <Card>
                         <CardHeader>
                            <CardTitle className="flex items-center justify-between">
