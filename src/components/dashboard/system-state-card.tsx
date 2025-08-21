@@ -26,19 +26,20 @@ const AllocationBar = ({ invested, cash }: { invested: number, cash: number }) =
   const total = invested + cash;
   const investedPercent = total > 0 ? (invested / total) * 100 : 0;
   const cashPercent = total > 0 ? (cash / total) * 100 : 0;
+  
   return (
-    <div>
-        <div className="flex justify-between items-center mb-1 text-xs font-semibold">
+    <div className="text-center">
+        <div className="grid grid-cols-2 gap-2 mb-1 text-base font-semibold">
            <span>${invested.toLocaleString()}</span>
            <span>${cash.toLocaleString()}</span>
         </div>
         <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
-           <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(120,60%,30%)]"></div>
+           <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(140,50%,45%)]"></div>
            <div style={{ width: `${cashPercent}%`}} className="bg-[hsl(260,60%,55%)]"></div>
         </div>
-        <div className="flex justify-between items-center mt-1">
-            <span className="text-xs text-muted-foreground">Long</span>
-            <span className="text-xs text-muted-foreground">Cash</span>
+        <div className="grid grid-cols-2 gap-2 mt-1 text-xs text-muted-foreground">
+            <span>Long</span>
+            <span>Cash</span>
         </div>
     </div>
   )
@@ -50,16 +51,16 @@ const HedgeAllocationBar = ({ long, short }: { long: number, short: number }) =>
   const shortPercent = total > 0 ? (short / total) * 100 : 0;
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-1 text-xs font-semibold">
+    <div className="text-center">
+      <div className="grid grid-cols-2 gap-2 mb-1 text-base font-semibold">
         <span>${long.toLocaleString()}</span>
         <span>${short.toLocaleString()}</span>
       </div>
       <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
-          <div style={{ width: `${longPercent}%`}} className="bg-[hsl(120,60%,30%)]"></div>
+          <div style={{ width: `${longPercent}%`}} className="bg-[hsl(140,50%,45%)]"></div>
           <div style={{ width: `${shortPercent}%`}} className="bg-destructive"></div>
       </div>
-      <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
+      <div className="grid grid-cols-2 gap-2 mt-1 text-xs text-muted-foreground">
         <span>Long</span>
         <span>Short</span>
       </div>
@@ -114,32 +115,30 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
 
   return (
     <Card className="w-full">
-      <CardHeader className="pb-4">
-        <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-                 <CardTitle className="text-xl font-bold flex items-center gap-2">
-                    <span>{state.symbol}</span>
-                </CardTitle>
-                <PhaseIndicator phase={state.currentPhase} />
+      <CardHeader className="pb-4 space-y-2">
+        <div className="flex items-center gap-3">
+             <CardTitle className="text-xl font-bold flex items-center gap-2">
+                <span>{state.symbol}</span>
+            </CardTitle>
+            <PhaseIndicator phase={state.currentPhase} />
+        </div>
+        <div className="text-left">
+            <div className="text-2xl font-bold">
+                ${state.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
-            <div className="text-right">
-                <div className="text-2xl font-bold">
-                    ${state.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                </div>
-                <div className={cn("text-xs font-medium", state.pnl >= 0 ? 'text-[hsl(var(--chart-2))]' : 'text-destructive')}>
-                    {state.pnl >= 0 ? '+' : ''}${state.pnl.toFixed(2)} ({state.pnlPercent.toFixed(2)}%)
-                </div>
+            <div className={cn("text-xs font-medium", state.pnl >= 0 ? 'text-[hsl(var(--chart-2))]' : 'text-destructive')}>
+                {state.pnl >= 0 ? '+' : ''}${state.pnl.toFixed(2)} ({state.pnlPercent.toFixed(2)}%)
             </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <UnitTracker peak={state.peakUnit} valley={state.valleyUnit} current={state.currentUnit} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-3">
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
             <h4 className="text-sm font-semibold text-center">Long Allocation</h4>
             <AllocationBar invested={state.longInvested} cash={state.longCash} />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2">
              <h4 className="text-sm font-semibold text-center">Hedge Allocation</h4>
              <HedgeAllocationBar long={state.hedgeLong} short={state.hedgeShort} />
           </div>
