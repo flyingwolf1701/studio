@@ -2,16 +2,15 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import type { SystemState } from "@/lib/types";
-import { TrendingUp, TrendingDown, DollarSign, Percent, BarChart2, Briefcase, Minus, GitCommitVertical, GitBranch, ArrowDown, ArrowUp } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, BarChart2, Briefcase, Minus, GitCommitVertical, GitBranch, ArrowDown, ArrowUp, Landmark, LineChart } from 'lucide-react';
 import { PhaseIndicator } from "./phase-indicator";
 import { cn } from "@/lib/utils";
-import { Progress } from "@/components/ui/progress";
 
-function StatCard({ title, value, icon, description, valueClassName }: { title: string, value: string, icon: React.ReactNode, description?: string, valueClassName?: string }) {
+function StatCard({ title, value, icon, description, valueClassName, cardClassName }: { title: string, value: string, icon: React.ReactNode, description?: string, valueClassName?: string, cardClassName?: string }) {
   return (
-    <Card>
+    <Card className={cn(cardClassName)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium text-primary-foreground/80">{title}</CardTitle>
         {icon}
       </CardHeader>
       <CardContent>
@@ -34,7 +33,7 @@ const AllocationBar = ({ invested, cash }: { invested: number, cash: number }) =
            <span>${cash.toLocaleString()}</span>
         </div>
         <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
-           <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(140,50%,45%)]"></div>
+           <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(140,60%,45%)]"></div>
            <div style={{ width: `${cashPercent}%`}} className="bg-[hsl(260,60%,55%)]"></div>
         </div>
         <div className="grid grid-cols-2 gap-2 mt-1 text-xs text-muted-foreground">
@@ -57,8 +56,8 @@ const HedgeAllocationBar = ({ long, short }: { long: number, short: number }) =>
         <span>${short.toLocaleString()}</span>
       </div>
       <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
-          <div style={{ width: `${longPercent}%`}} className="bg-[hsl(140,50%,45%)]"></div>
-          <div style={{ width: `${shortPercent}%`}} className="bg-destructive"></div>
+          <div style={{ width: `${longPercent}%`}} className="bg-[hsl(140,60%,45%)]"></div>
+          <div style={{ width: `${shortPercent}%`}} className="bg-red-500"></div>
       </div>
       <div className="grid grid-cols-2 gap-2 mt-1 text-xs text-muted-foreground">
         <span>Long</span>
@@ -155,35 +154,32 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
 }
 
 export function GlobalStatsDisplay({ stats }: { stats: { totalPnl: number; totalCapital: number; totalInvested: number; totalCash: number; } }) {
-  const { totalPnl, totalCapital, totalInvested, totalCash } = stats;
-  const pnlPercent = totalCapital > 0 ? (totalPnl / totalCapital) * 100 : 0;
-  const investedPercent = totalCapital > 0 ? (totalInvested / totalCapital * 100) : 0;
+  const { totalPnl, totalCapital } = stats;
+  const netPrincipal = totalCapital - totalPnl;
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-3">
       <StatCard
-        title="Global P&L"
-        value={`${totalPnl >= 0 ? '+' : ''}$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-        valueClassName={totalPnl >= 0 ? 'text-[hsl(var(--chart-2))]' : 'text-destructive'}
-        icon={totalPnl >= 0 ? <TrendingUp className="h-4 w-4 text-muted-foreground" /> : <TrendingDown className="h-4 w-4 text-muted-foreground" />}
-        description={`${pnlPercent >= 0 ? '+' : ''}${pnlPercent.toFixed(2)}%`}
+        title="Profit"
+        value={`$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+        icon={<DollarSign className="h-5 w-5 text-primary-foreground/60" />}
+        cardClassName="bg-[#0088A9] text-primary-foreground border-0"
+        valueClassName="text-primary-foreground"
       />
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Capital</CardTitle>
-            <BarChart2 className="h-4 w-4 text-muted-foreground" />
-        </CardHeader>
-        <CardContent>
-            <div className="text-2xl font-bold">${totalCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-            <p className="text-xs text-muted-foreground">Across all active pairs</p>
-            <Progress value={investedPercent} className="h-2 mt-2" />
-            <div className="flex justify-between items-center mt-1">
-                <span className="text-xs text-[hsl(var(--chart-2))]">Invested: ${totalInvested.toLocaleString()}</span>
-                <span className="text-xs text-muted-foreground">Cash: ${totalCash.toLocaleString()}</span>
-            </div>
-        </CardContent>
-      </Card>
+      <StatCard
+        title="Net Principal"
+        value={`$${netPrincipal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+        icon={<Landmark className="h-5 w-5 text-primary-foreground/60" />}
+        cardClassName="bg-[#00A95C] text-primary-foreground border-0"
+        valueClassName="text-primary-foreground"
+      />
+      <StatCard
+        title="Market Value"
+        value={`$${totalCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+        icon={<LineChart className="h-5 w-5 text-primary-foreground/60" />}
+        cardClassName="bg-[#EFA400] text-primary-foreground border-0"
+        valueClassName="text-primary-foreground"
+      />
     </div>
   );
 }
