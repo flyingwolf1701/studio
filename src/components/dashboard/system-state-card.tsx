@@ -159,71 +159,69 @@ export function GlobalStatsDisplay({ stats, history }: { stats: { totalPnl: numb
   const netPrincipal = totalCapital - totalPnl;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
-      <div className="lg:col-span-2 space-y-6">
-          <StatCard
-            title="Profit"
-            value={`$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-            icon={<DollarSign className="h-5 w-5 text-primary-foreground/60" />}
-            cardClassName="bg-primary"
-            valueClassName="text-primary-foreground"
-          />
-          <StatCard
-            title="Net Principal"
-            value={`$${netPrincipal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-            icon={<Landmark className="h-5 w-5 text-primary-foreground/60" />}
-            cardClassName="bg-[hsl(var(--chart-2))]"
-            valueClassName="text-primary-foreground"
-          />
-          <StatCard
-            title="Market Value"
-            value={`$${totalCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-            icon={<LineChart className="h-5 w-5 text-primary-foreground/60" />}
-            cardClassName="bg-[hsl(var(--chart-4))]"
-            valueClassName="text-primary-foreground"
-          />
-      </div>
-      <div className="lg:col-span-3">
-          <Card className="h-full">
-              <CardHeader>
-                  <CardTitle>Equity Curve</CardTitle>
-              </CardHeader>
-              <CardContent className="h-[280px] p-2">
-                 <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={history} margin={{ top: 5, right: 20, left: 10, bottom: 0 }}>
-                          <defs>
-                              <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                                  <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
-                                  <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                              </linearGradient>
-                          </defs>
-                          <Tooltip
-                              content={({ active, payload, label }) => {
-                                  if (active && payload && payload.length) {
-                                      return (
-                                          <div className="rounded-lg border bg-background p-2 shadow-sm">
-                                              <div className="grid grid-cols-1 gap-2">
-                                                  <div className="flex flex-col">
-                                                      <span className="text-[0.70rem] uppercase text-muted-foreground">
-                                                          Market Value
-                                                      </span>
-                                                      <span className="font-bold text-foreground">
-                                                          ${payload[0].value.toLocaleString()}
-                                                      </span>
-                                                  </div>
-                                              </div>
-                                          </div>
-                                      );
-                                  }
-                                  return null;
-                              }}
-                          />
-                          <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" fill="url(#colorValue)" strokeWidth={2} />
-                      </AreaChart>
-                  </ResponsiveContainer>
-              </CardContent>
-          </Card>
-      </div>
+    <div className="space-y-6">
+        <div className="grid gap-6 md:grid-cols-3">
+            <StatCard
+                title="Profit"
+                value={`$${totalPnl.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                icon={<DollarSign className="h-5 w-5 text-primary-foreground/60" />}
+                cardClassName="bg-primary"
+                valueClassName="text-primary-foreground"
+            />
+            <StatCard
+                title="Net Principal"
+                value={`$${netPrincipal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                icon={<Landmark className="h-5 w-5 text-primary-foreground/60" />}
+                cardClassName="bg-[hsl(var(--chart-2))]"
+                valueClassName="text-primary-foreground"
+            />
+            <StatCard
+                title="Market Value"
+                value={`$${totalCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                icon={<LineChart className="h-5 w-5 text-primary-foreground/60" />}
+                cardClassName="bg-[hsl(var(--chart-4))]"
+                valueClassName="text-primary-foreground"
+            />
+        </div>
+        <Card>
+            <CardHeader>
+                <CardTitle>Equity Curve</CardTitle>
+            </CardHeader>
+            <CardContent className="h-[280px] p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={history} margin={{ top: 5, right: 20, left: 10, bottom: 0 }}>
+                        <defs>
+                            <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
+                                <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                            </linearGradient>
+                        </defs>
+                        <Tooltip
+                            content={({ active, payload, label }) => {
+                                if (active && payload && payload.length) {
+                                    return (
+                                        <div className="rounded-lg border bg-background p-2 shadow-sm">
+                                            <div className="grid grid-cols-1 gap-2">
+                                                <div className="flex flex-col">
+                                                    <span className="text-[0.70rem] uppercase text-muted-foreground">
+                                                        Market Value
+                                                    </span>
+                                                    <span className="font-bold text-foreground">
+                                                        ${payload[0].value.toLocaleString()}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                }
+                                return null;
+                            }}
+                        />
+                        <Area type="monotone" dataKey="value" stroke="hsl(var(--primary))" fill="url(#colorValue)" strokeWidth={2} />
+                    </AreaChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
     </div>
   );
 }
