@@ -22,18 +22,19 @@ function StatCard({ title, value, icon, description, valueClassName }: { title: 
   );
 }
 
-const AllocationBar = ({ label, invested, cash }: { label: string, invested: number, cash: number }) => {
+const AllocationBar = ({ invested, cash }: { invested: number, cash: number }) => {
   const total = invested + cash;
   const investedPercent = total > 0 ? (invested / total) * 100 : 0;
   return (
     <div>
-        <div className="flex justify-between items-center mb-1">
-            <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <div className="text-center mb-1">
             <span className="text-xs font-semibold">${invested.toLocaleString()} / ${cash.toLocaleString()}</span>
         </div>
-        <Progress value={investedPercent} className="h-2" />
+        <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
+           <div style={{ width: `${investedPercent}%`}} className="bg-[hsl(120,60%,30%)]"></div>
+        </div>
         <div className="flex justify-between items-center mt-1">
-            <span className="text-xs text-muted-foreground">Invested</span>
+            <span className="text-xs text-muted-foreground">Long</span>
             <span className="text-xs text-muted-foreground">Cash</span>
         </div>
     </div>
@@ -133,7 +134,7 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-3">
             <h4 className="text-sm font-semibold text-center">Long Allocation</h4>
-            <AllocationBar label="Long" invested={state.longInvested} cash={state.longCash} />
+            <AllocationBar invested={state.longInvested} cash={state.longCash} />
           </div>
           <div className="space-y-3">
              <h4 className="text-sm font-semibold text-center">Hedge Allocation</h4>
