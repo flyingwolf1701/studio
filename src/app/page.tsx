@@ -4,7 +4,6 @@
 import { useState, useEffect } from 'react';
 import { SystemStateDisplay, GlobalStatsDisplay } from '@/components/dashboard/system-state-card';
 import { TradeControls } from '@/components/dashboard/trade-controls';
-import { AiRecommendations } from '@/components/dashboard/ai-recommendations';
 import { initialSystemStates } from '@/lib/mock-data';
 import type { SystemState } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -103,7 +102,6 @@ export default function Home() {
           </div>
           <div className="lg:col-span-1 space-y-6 flex flex-col">
               <TradeControls isTrading={isTradingGlobally} onToggleTrading={handleToggleTrading} />
-              <AiRecommendations />
           </div>
       </div>
     </main>

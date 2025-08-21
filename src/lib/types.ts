@@ -31,9 +31,3 @@ export interface TradingPair {
   name: string;
   isFavorite: boolean;
 }
-
-export interface AiSuggestion {
-  suggestedPairs: string[];
-  parameters?: string;
-  rationale?: string;
-}
