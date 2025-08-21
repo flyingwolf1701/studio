@@ -52,8 +52,8 @@ const HedgeAllocationBar = ({ long, short }: { long: number, short: number }) =>
         <span>${short.toLocaleString()}</span>
       </div>
       <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
-          <div style={{ width: `${longPercent}%`}} className="bg-[hsl(var(--chart-2))]"></div>
-          <div style={{ width: `${shortPercent}%`}} className="bg-destructive"></div>
+          <div style={{ width: `${longPercent}%`}} className="bg-primary"></div>
+          <div style={{ width: `${shortPercent}%`}} className="bg-accent"></div>
       </div>
       <div className="flex justify-between items-center mt-1 text-xs text-muted-foreground">
         <span>Long</span>
@@ -85,7 +85,7 @@ const UnitTracker = ({ peak, valley, current }: { peak: number | null, valley: n
                 <GitBranch className="h-4 w-4 text-muted-foreground" />
                 <span className="font-semibold">{valley}</span>
                 <span className="text-sm text-muted-foreground">Valley</span>
-                 <div className="flex items-center gap-1 text-green-500">
+                 <div className="flex items-center gap-1 text-[hsl(var(--chart-2))]">
                     <ArrowUp className="h-3 w-3" />
                     <span className="text-xs font-mono">{distance} unit{distance === 1 ? '' : 's'}</span>
                 </div>
@@ -122,7 +122,7 @@ export function SystemStateDisplay({ state }: { state: SystemState }) {
                 <div className="text-2xl font-bold">
                     ${state.currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </div>
-                <div className={cn("text-xs font-medium", state.pnl >= 0 ? 'text-green-500' : 'text-destructive')}>
+                <div className={cn("text-xs font-medium", state.pnl >= 0 ? 'text-[hsl(var(--chart-2))]' : 'text-destructive')}>
                     {state.pnl >= 0 ? '+' : ''}${state.pnl.toFixed(2)} ({state.pnlPercent.toFixed(2)}%)
                 </div>
             </div>
@@ -176,7 +176,7 @@ export function GlobalStatsDisplay({ stats }: { stats: { totalPnl: number; total
             <p className="text-xs text-muted-foreground">Across all active pairs</p>
             <Progress value={investedPercent} className="h-2 mt-2" />
             <div className="flex justify-between items-center mt-1">
-                <span className="text-xs text-green-500">Invested: ${totalInvested.toLocaleString()}</span>
+                <span className="text-xs text-[hsl(var(--chart-2))]">Invested: ${totalInvested.toLocaleString()}</span>
                 <span className="text-xs text-muted-foreground">Cash: ${totalCash.toLocaleString()}</span>
             </div>
         </CardContent>
@@ -184,3 +184,5 @@ export function GlobalStatsDisplay({ stats }: { stats: { totalPnl: number; total
     </div>
   );
 }
+
+    
